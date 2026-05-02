@@ -70,38 +70,12 @@
 	gpio-keys {
 		compatible = "gpio-keys";
 
-		button-user-1 {
-			label = "User-1";
-			linux,code = <BTN_1>;
-			gpios = <&gpiod 2 GPIO_ACTIVE_HIGH>;
-			status = "okay";
-		};
-
-		button-user-2 {
-			label = "User-2";
-			linux,code = <BTN_2>;
-			gpios = <&gpiog 8 GPIO_ACTIVE_HIGH>;
-			status = "disabled";
-		};
-
 		button-wake-up {
 			label = "wake-up";
 			linux,code = <KEY_WAKEUP>;
 			interrupts-extended = <&optee 0>;
 			wakeup-source;
 			status = "okay";
-		};
-	};
-
-	gpio-leds {
-		compatible = "gpio-leds";
-
-		led-blue {
-			function = LED_FUNCTION_HEARTBEAT;
-			color = <LED_COLOR_ID_BLUE>;
-			gpios = <&gpioj 7 GPIO_ACTIVE_HIGH>;
-			linux,default-trigger = "heartbeat";
-			default-state = "off";
 		};
 	};
 
@@ -154,7 +128,7 @@
 
 	panel_lvds_backlight: panel-lvds-backlight {
 		compatible = "gpio-backlight";
-		gpios = <&gpioi 5 GPIO_ACTIVE_HIGH>;
+		gpios = <&gpiob 2 GPIO_ACTIVE_HIGH>;
 		default-on;
 		status = "okay";
 	};
@@ -385,7 +359,7 @@
 		compatible = "snps,dwmac-mdio";
 		phy1_eth2: ethernet-phy@1 {
 			compatible = "ethernet-phy-id001c.c916";
-			reset-gpios =  <&gpiog 6 GPIO_ACTIVE_LOW>;
+			reset-gpios =  <&gpiog 4 GPIO_ACTIVE_LOW>;
 			reset-assert-us = <10000>;
 			reset-deassert-us = <80000>;
 			realtek,eee-disable;
@@ -454,9 +428,9 @@
 		reg-names = "main", "cec", "edid", "packet";
 		clocks = <&cec_clock>;
 		clock-names = "cec";
-		interrupt-parent = <&gpiod>;
-		interrupts = <10 IRQ_TYPE_EDGE_FALLING>;
-		status = "disabled";
+		interrupt-parent = <&gpiok>;
+		interrupts = <2 IRQ_TYPE_EDGE_FALLING>;
+		status = "okay";
 		adi,dsi-lanes = <4>;
 		reset-gpios = <&gpiog 14 GPIO_ACTIVE_LOW>;
 		avdd-supply = <&scmi_v1v8>;
@@ -577,6 +551,7 @@
 };
 
 &ltdc {
+	default-on;
 	rotation-memory = <&ltdc_sec_rotation>;
 	status = "okay";
 
@@ -685,17 +660,7 @@
 			compatible = "st,stm32mp25-typec";
 			reg = <0x35>;
 			interrupts-extended = <&intc_rpmsg 0>;
-			status = "okay";
-			connector {
-				compatible = "usb-c-connector";
-				label = "USB-C";
-
-				port {
-					typec_ep: endpoint {
-						remote-endpoint = <&dwc3_ep>;
-					};
-				};
-			};
+			status = "disabled";
 		};
 	};
 };
@@ -743,7 +708,7 @@
 	pinctrl-2 = <&pcie_sleep_pins_a>;
 	reset-gpios = <&gpioj 8 GPIO_ACTIVE_LOW>;
 	wakeup-source;
-	wake-gpios = <&gpioh 5 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	wake-gpios = <&gpioi 6 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 	status = "okay";
 };
 
@@ -787,7 +752,7 @@
 	pinctrl-0 = <&sdmmc1_b4_pins_a>;
 	pinctrl-1 = <&sdmmc1_b4_od_pins_a>;
 	pinctrl-2 = <&sdmmc1_b4_sleep_pins_a>;
-	cd-gpios = <&gpiod 9 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	cd-gpios = <&gpiok 3 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
 	disable-wp;
 	st,neg-edge;
 	bus-width = <4>;
@@ -918,11 +883,6 @@
 
 	dwc3: usb@48300000 {
 		maximum-speed = "high-speed";
-		usb-role-switch;
-		port {
-			dwc3_ep: endpoint {
-				remote-endpoint = <&typec_ep>;
-			};
-		};
+		dr_mode = "peripheral";
 	};
 };
